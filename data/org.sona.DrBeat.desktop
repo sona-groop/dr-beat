@@ -1,0 +1,9 @@
+[Desktop Entry]
+Type=Application
+Name=Dr. Beat
+Comment=Marching band and jazz band in real time: rehearsals, uniforms, games, contests and courses. An accessible audio game.
+Exec=dr-beat
+Icon=org.sona.DrBeat
+Terminal=false
+Categories=Game;Simulation;Music;
+Keywords=marching band;jazz;music;rhythm;drill;school;music theory;audio game;accessible;blind;

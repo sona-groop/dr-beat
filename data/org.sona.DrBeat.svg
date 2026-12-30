@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" width="256" height="256">
+  <title>Dr. Beat</title>
+  <!-- Copyright (C) 2026 Carol and Josh (jhdrummer3). AGPL-3.0-or-later -->
+  <rect x="8" y="8" width="240" height="240" rx="52" fill="#22306b"/>
+  <!-- the marching hat -->
+  <path d="M120 60 C112 34 126 22 142 18 C138 34 146 44 134 60 Z" fill="#ffffff"/>
+  <path d="M84 62 H172 L164 120 H92 Z" fill="#c8352c"/>
+  <path d="M84 62 H172 V74 H84 Z" fill="#ffcc3f"/>
+  <circle cx="128" cy="95" r="13" fill="#ffcc3f"/>
+  <path d="M80 118 H176 L184 132 H72 Z" fill="#10142e"/>
+  <!-- the snare drum -->
+  <path d="M60 152 H196 V212 H60 Z" fill="#f6f4ec"/>
+  <path d="M54 146 H202 V160 H54 Z M54 204 H202 V218 H54 Z" fill="#ffcc3f"/>
+  <path d="M74 160 L94 204 L114 160 L134 204 L154 160 L174 204 L186 176" fill="none" stroke="#c8352c" stroke-width="6" stroke-linejoin="round"/>
+  <!-- the sticks -->
+  <path d="M34 176 L112 142" stroke="#d9a35c" stroke-width="9" stroke-linecap="round"/><circle cx="114" cy="141" r="8" fill="#d9a35c"/>
+  <path d="M222 176 L144 142" stroke="#d9a35c" stroke-width="9" stroke-linecap="round"/><circle cx="142" cy="141" r="8" fill="#d9a35c"/>
+</svg>
