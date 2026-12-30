@@ -7,12 +7,13 @@ For Windows, Linux and Android, and it also runs in a web browser.
 
 ## In real time
 
-The clock is real. Four years, with four weeks in each: band camp, the season, contests, and the big finish.
+The clock is real. Four years, with five weeks in each: band camp, the season, contests, the big
+finish, and the tour.
 
 - Marching rehearsal: Monday and Wednesday, 3:30 in the afternoon.
 - Jazz band: Tuesday and Thursday, 7 in the morning.
 - Football games: Friday evening. Contests: Saturday.
-- Classes: in the evening, about an hour each.
+- School days: from 8 in the morning. Classes in music: in the evening, about an hour each.
 
 Everything opens an hour before it begins. If you are early, you get the most points. What you miss can be
 made up at any time. If you like it better, choose "my own pace": then the next thing always waits for you.
@@ -24,6 +25,12 @@ before a rehearsal or a game, also when it is closed.
 - Get dressed for the field or the stage, in the right order, and hang your uniform up again.
 - Pack your things. Fill your water jug by ear: the sound climbs as it gets full.
 - Marching makes you thirsty and tired. Drink, rest in the shade, or the sergeant takes you off the field.
+- Eat. You get hungry, and nobody plays on an empty stomach. Fill your tray in the cafeteria, pack a lunch
+  box, or go to the stand at a game. Something filling, something fresh, and water carry you furthest.
+- Ride the bus to away games, contests and tours. Load the truck in the right order, answer the roll call,
+  and talk, sing, play trivia, listen at the window, or sleep on the way.
+- Go on tour at the end of each year, to Saint Louis, New Orleans, Washington D C and New York: a walk
+  through the city, a jazz concert, a parade, and the way home.
 - Play your part on one of 14 instruments, with the band around you. First you hear a phrase, then you play it.
 - March in time, left and right. Learn the drill, and then do it from memory at halftime.
 - Tune by ear. Breathe. Follow commands. Lead the cheers in the stands. Play a solo on the blues.
@@ -36,6 +43,13 @@ Linux. They listen to each exercise, tell you what happened ("you rush", "leave 
 give you an assignment for what is weakest. This works inside the game, on your device, without the
 internet. It is not an online AI service, and nothing you do is sent anywhere.
 
+## School
+
+Four teachers with voices of their own teach math, English, science and history. They remember what you
+missed, and begin with it the next time. Math gets harder when you are right, and easier when you are not.
+Press H for a hint. There are grades and homework, and good grades take you on tour. These teachers work like
+the directors: inside the game, without the internet. For real schoolwork, trust your real teachers.
+
 ## The courses
 
 28 units: 12 of music theory, 8 of marching band, and 8 of jazz. Each has lessons with sounds to hear, and a
@@ -43,7 +57,7 @@ quiz. Every year ends with an exam.
 
 ## Goals
 
-Three new daily goals each day, seven missions for each year, and 37 achievements.
+Three new daily goals each day, nine missions for each year, and 45 achievements.
 
 ## The keys
 

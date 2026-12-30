@@ -251,15 +251,18 @@ window.appSelfTest = async () => {
   const exercise = async () => { const L = G.live; must(L, "an exercise on " + shownId); for (let n = 0; n < 40000 && G.live === L; n++) { for (let j = 0; j < 40 && G.live === L; j++) { const k = DB.autoKey(G); if (k) press(k); if (G.live === L) run(DB.tick(G, 0.015, false)); } if (L.phase === "go" && L.bt > 4) await shot("w5-" + L.k); await wait(4); } must(G.live !== L, L.k + " ends"); };
   await shot("w0-signin"); click(/^N\. Sign up/); document.querySelector('[data-entry="name"]').value = "Test Player"; act("newclock", "pace"); await shot("w1-new"); click(/^Join the band/); must(G.P && G.P.name === "Test Player", "player made"); await shot("w2-home");
   click(/^N\. Next: get your uniform/); await shot("w3-fitting"); click(/^F\. /); await exercise(); must(G.P.jug > 80, "a full jug"); act("home");
-  for (let n = 0; n < 3; n++) {
-    click(/^N\. Next/); for (let i = 0; i < 300 && G.page.id !== "result"; i++) {
-      if (G.live) await exercise(); else if (G.page.id === "session") { await shot("w4-session"); click(G.P.water < 45 ? (G.P.jug >= 5 ? /^D\. / : /^F\. /) : /^N\. /); } else if (G.page.id === "pack") { document.querySelectorAll("main input[type=checkbox]").forEach(c => c.click()); await shot("w6-pack"); click(/^G\. /); }
-      else if (G.page.id === "lesson") { await shot("w7-lesson"); click(/^N\. /); } else if (G.page.id === "quiz") { await shot("w8-quiz"); click(new RegExp("^" + (G.P.quiz.items[G.P.quiz.i].r + 1) + "\\. ")); } else throw new Error("lost on " + G.page.id); await wait(1); }
-    await shot("w9-result"); act("home"); must(Object.keys(G.P.done).length === n + 1, "event " + (n + 1) + " is done");
+  const main = () => document.querySelectorAll("main button")[DB.view(G).items.filter(x => x.t === "button").findIndex(x => x.main)].click();
+  for (let n = 0; n < 6; n++) {
+    const trip = n < 3 ? null : (() => { G.P.week = 4; act("home"); const l = DB.events(G.P), k = [0, 2, 3][n - 3]; l.slice(0, k).forEach(x => { G.P.done[x.id] = G.P.done[x.id] || { s: 1, how: "on" }; }); return l[k]; })();
+    if (trip) act("event:" + trip.id); else click(/^N\. Next/); for (let i = 0; i < 300 && G.page.id !== "result"; i++) {
+      if (G.live) await exercise(); else if (G.page.id === "session") { await shot("w4-session"); click(G.P.food < 20 ? /^E\. / : G.P.water < 45 ? (G.P.jug >= 5 ? /^D\. / : /^F\. /) : /^N\. /); } else if (G.page.id === "pack") { document.querySelectorAll("main input[type=checkbox]").forEach(c => c.click()); await shot("w6-pack"); click(/^G\. /); }
+      else if (G.page.id === "lesson") { await shot("w7-lesson"); click(/^N\. /); } else if (G.page.id === "quiz") { await shot("w8-quiz"); click(new RegExp("^" + (G.P.quiz.items[G.P.quiz.i].r + 1) + "\\. ")); } else if (G.page.id === "food") { if (G.P.food < 40) main(); else click(/^Back/); } else if (G.page.id === "dress") { const s = DBD.DRESS[G.page.set], on = G.page.on; act("wear:" + s.list.find(x => !on.includes(x[0]) && x[3].every(y => on.includes(y)))[0]); }
+      else if (/^(meal|bus|walk|teach)$/.test(G.page.id)) { await shot("wb-" + G.page.id); main(); } else throw new Error("lost on " + G.page.id); await wait(1); }
+    await shot("w9-result"); act("home"); must(trip ? G.P.done[trip.id] : Object.keys(G.P.done).length === n + 1, "event " + (n + 1) + " is done");
   }
   for (const a of ["skill:drill", "skill:march", "skill:tune", "skill:breath", "skill:solo", "skill:commands", "playsong:saints", "lag"]) { act("practice"); act(a); await exercise(); }
   act("practice"); act("skill:drill"); { const L = G.live; run(DB.tick(G, 1, false)); const b = [...document.querySelectorAll("main button")][0]; b.dispatchEvent(new PointerEvent("pointerdown", { button: 0 })); b.click(); must(G.live === L, "touch"); press("Escape"); must(!G.live, "Escape leaves"); }
-  for (const a of ["week", "goals", "practice", "song:fight", "courses", "locker", "booth", "record", "badges", "sounds", "help", "settings", "home"]) { act(a); await shot("wa-" + a.replace(":", "-")); }
+  for (const a of ["week", "goals", "practice", "song:fight", "courses", "school", "teach:math", "food", "meal", "locker", "booth", "record", "badges", "sounds", "help", "settings", "home"]) { act(a); await shot("wa-" + a.replace(":", "-")); }
   await new Promise((res, rej) => { let n = 0; const t = setInterval(() => { if (loaded) { clearInterval(t); res(); } else if (n++ > 200) { clearInterval(t); rej(new Error("the recordings did not load")); } }, 50); }); const b = DBS.make("T~fight~0~4~L~trumpet~150~0~0~1"); let m = 0; for (const x of b.l) m = Math.max(m, Math.abs(x)); must(m > 0.1 && m <= 1, "the band plays, " + m);
   told = ""; await host.call("away", { jobs: [{ at: Date.now() + 3600000, text: "test" }] }).catch(() => {}); await host.call("away", { jobs: null }).catch(() => {}); must(localStorage.getItem(KEY), "saved");
   return "OK " + DB.rank(G.P) + ", " + G.P.total + " points";

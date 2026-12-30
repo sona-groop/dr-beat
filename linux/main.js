@@ -19,7 +19,7 @@ const WWW = GLib.getenv("BP_WWW") || GLib.build_filenamev([HERE, "..", "www"]);
 const SILENT = !!GLib.getenv("BP_SILENT");            // tests: no speech, no sound
 const TEST_AUDIO = !!GLib.getenv("BP_TEST_AUDIO");    // tests: real voices, but every sound goes to a silent output
 function readText(path) { const [, bytes] = GLib.file_get_contents(path); return new TextDecoder().decode(bytes); }
-const { DBS, DB, DBDR } = (0, eval)(["songs.js", "sounds.js", "courses.js", "data.js", "game.js", "draw.js"].map(f => readText(GLib.build_filenamev([WWW, f]))).join("\n;\n") + "\n;({ DBS, DB, DBDR })");
+const { DBS, DB, DBDR } = (0, eval)(["songs.js", "sounds.js", "courses.js", "life.js", "data.js", "game.js", "draw.js"].map(f => readText(GLib.build_filenamev([WWW, f]))).join("\n;\n") + "\n;({ DBS, DB, DBDR })");
 const NAME = DB.NAME;
 
 // ---- Files -------------------------------------------------------------------------------------------
@@ -509,11 +509,14 @@ async function selfTest(w) {
     }
     must(G.live !== L, kind + " ends"); if (real) must(synced, kind + ": the tune was heard"); played[kind] = (played[kind] || 0) + 1; fast();
   };
+  const answer = () => press(new RegExp("^" + (G.P.quiz.items[G.P.quiz.i].r + 1) + "\\. ")), main = () => { const i = w.view.items.findIndex(x => x.main); w.widgets[i].clicked(); };
   const session = async () => { for (let i = 0; i < 200 && G.P.run; i++) {
     const id = w.view.id.replace(/[\d.]+$/, ""); fast();
-    if (G.live) await play(); else if (id === "session") { await shot("d4-session"); if (G.P.water < 45 && G.P.jug >= 5) press(/^D\. /); else if (G.P.water < 45) press(/^F\. /); else press(/^N\. /); }
+    if (G.live) await play(); else if (id === "session") { await shot("d4-session"); if (G.P.food < 20) press(/^E\. /); else if (G.P.water < 45 && G.P.jug >= 5) press(/^D\. /); else if (G.P.water < 45) press(/^F\. /); else press(/^N\. /); }
     else if (id === "pack") { await shot("d6-pack"); for (let n = 0; n < w.view.items.length; n++) if (w.view.items[n].t === "check") w.widgets[n].set_active(true); press(/^G\. /); }
     else if (id === "dress") { await shot("d7-dress"); const b = w.view.items.findIndex(x => /^wear:/.test(x.act)); const n = G.page.on.length + G.page.bad; w.widgets[b + n % w.view.items.length].clicked(); if (n > 60) throw new Error("never dressed"); }
+    else if (id.startsWith("food")) { await shot("e0-food"); if (G.P.food < 40) main(); else press(/^Back/); }
+    else if (id.startsWith("quiz")) { await shot("d9-quiz"); answer(); } else if (id === "meal" || id === "bus" || id === "bustalk" || id === "walk" || id.startsWith("teach")) { await shot("e1-" + id); main(); }
     else throw new Error("lost in a rehearsal on " + w.view.id); await pause(5); } must(!G.P.run, "the rehearsal ends"); };
   await shot("d0-signin");
   press(/^N\. Sign up as a new band member/); w.entries.name.set_text("Test Player"); w.act("newclock", "pace"); await shot("d1-new"); press(/^Join the band/); must(G.P && G.P.name === "Test Player", "player made"); await shot("d2-home");
@@ -523,10 +526,12 @@ async function selfTest(w) {
     press(/^N\. Next/); if (G.P.run) await session(); else { for (let i = 0; i < 60 && w.view.id !== "result"; i++) { fast(); if (w.view.id.startsWith("lesson")) { await shot("d8-lesson"); press(/^N\. /); } else { await shot("d9-quiz"); press(new RegExp("^" + (G.P.quiz.items[G.P.quiz.i].r + 1) + "\\. ")); } } must(Object.keys(G.P.unit).length, "a unit passed"); }
     must(w.view.id === "result", "a result, not " + w.view.id); await shot("da-result"); w.act("home"); must(Object.keys(G.P.done).length === n + 1, "event " + (n + 1) + " is done");
   }
+  if (many >= 4 && !GLib.getenv("BP_SKILLS")) for (const n of [0, 2, 3]) {   // the tour: a school day, the bus, the walk
+    G.P.week = 4; w.act("home"); const e = DB.events(G.P)[n]; DB.events(G.P).slice(0, n).forEach(x => { G.P.done[x.id] = G.P.done[x.id] || { s: 1, how: "on" }; }); w.act("event:" + e.id); await session(); must(G.P.done[e.id], e.title + " is done"); w.act("home"); }
   const only = GLib.getenv("BP_SKILLS");   // tests: only these exercises, so that parts can run side by side
   for (const a of only ? only.split(",") : ["skill:commands", "skill:drill", "skill:march", "skill:tune", "skill:breath", "skill:solo", "lag", "playsong:fight", "listen:blues"]) { w.act("practice"); w.act(a); await play(); if (a === "lag" && TEST_AUDIO) must(Math.abs(w.S.lag) < 0.08, "the timing check, " + w.S.lag); }
   w.act("practice"); w.act("skill:drill"); await pause(60); key("escape"); must(!G.live && w.view.id === "practice", "Escape leaves an exercise");
-  for (const a of ["week", "goals", "practice", "song:fight", "courses", "locker", "booth", "record", "badges", "sounds", "help", "settings", "home"]) { w.act(a); fast(); await shot("dc-" + a.replace(":", "-")); }
+  for (const a of ["week", "goals", "practice", "song:fight", "courses", "school", "teach:math", "food", "meal", "locker", "booth", "record", "badges", "sounds", "help", "settings", "home"]) { w.act(a); fast(); await shot("dc-" + a.replace(":", "-")); }
   w.away([{ at: Date.now() + 3600000, text: "test" }]); must(GLib.file_test(AWAY, GLib.FileTest.EXISTS), "the reminder list"); w.away(null); must(!GLib.file_test(AWAY, GLib.FileTest.EXISTS), "the reminder list is gone");
   press(/^V\. Save now/); must(GLib.file_test(SAVE, GLib.FileTest.EXISTS), "saved"); w.S.contrast = true; w.S.large = true; w.act("home"); await shot("dd-contrast"); w.S.contrast = false; w.S.large = false; must(!w.errors, "errors in the game's clock");
   print("SELFTEST OK " + DB.rank(G.P) + ", " + G.P.total + " points, " + Object.keys(played).map(k => k + " " + played[k]).join(", ") + ", " + w.booth.spoken + " lines spoken, longest wait for a tune " + Math.max(...slow) + " ms, best " + Object.values(G.P.best).map(x => Math.round(x * 100)).join(" "));

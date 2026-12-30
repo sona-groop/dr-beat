@@ -88,7 +88,9 @@ for _ in range(12):
     if q and q[1] == "Your name": break
 x("type", "Ann"); settle(0.3); press("Return", 0.8); look("The band room")
 press("n", 0.6); look("Your uniform"); h = press("f", 0.6); print("  the jug:", h); must(h and "Stop the water" in h[1], "the water button is heard"); settle(1); h = press("space", 0.8); print("  after:", h); look("Your locker"); back("band room")
-for k, title in [("1", "week 1"), ("2", "Goals"), ("3", "practice room"), ("4", "Courses"), ("5", "locker"), ("6", "record"), ("s", "Settings"), ("h", "Help")]: go(k, title); back("band room")
+for k, title in [("1", "week 1"), ("2", "Goals"), ("3", "practice room"), ("4", "Courses"), ("5", "locker"), ("6", "record"), ("7", "School"), ("8", "Food"), ("s", "Settings"), ("h", "Help")]: go(k, title); back("band room")
+press("7", 0.4); press("1", 0.5); look("Math"); h = press("n", 0.8); print("  a question:", h); must(h and h[1].startswith("1. "), "the first answer is heard"); look("Math class"); back("School"); back("band room")
+press("8", 0.4); h = press("c", 0.6); print("  the cafeteria:", h); look(frame().get_name()); h = press("e", 0.8); print("  after eating:", h); look("Food"); back("band room")
 press("3", 0.4); h = press("4", 0.8); print("  drill:", h); must(h and "Forward" in h[1], "the first direction button is heard"); look("Drill"); back("practice room")
 press("1", 0.6); settle(0.5); n0 = frame().get_name(); press("Return", 0.4); must(n0 == frame().get_name() or "first commands" in frame().get_name(), "Enter answers in an exercise"); back("practice room"); back("band room")
 print("  focus messages for one Tab:", sorted(set(twice))); log = open(T + "/log").read(); must("JS ERROR" not in log and "CRITICAL" not in log, "errors in the log: " + log[-600:])
