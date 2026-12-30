@@ -154,6 +154,7 @@ var U = [
   ["And after", "Miles Davis recorded Kind of Blue in 1959. John Coltrane, Ella Fitzgerald, Mary Lou Williams and Art Tatum, a pianist who was nearly blind, all changed how we hear. Listen to one old record every week."]],
   [["Where was jazz born?", "New Orleans", "Chicago", "London"], ["Who played bebop?", "Charlie Parker and Dizzy Gillespie", "Louis Armstrong and King Oliver", "John Philip Sousa"], ["Which album did Miles Davis record in 1959?", "Kind of Blue", "Take the A Train", "West End Blues"], ["Which great pianist was nearly blind?", "Art Tatum", "Count Basie", "Duke Ellington"], ["What did people do to big band swing in the 1930s?", "Dance", "March", "Sit in silence"]]],
 ["jazz", 4, "On the bandstand", [
+  ["Jazz blacks", "At a concert, a jazz band wears black, from the jacket to the socks. Musicians call it jazz blacks, or concert black. Nobody stands out, so the audience listens to the music. Check your socks: under the lights, white ones shine like two lamps."],
   ["Listening", "In a combo, everybody listens to everybody. When someone solos, play softer. When a solo ends, the audience claps, and you should be happy for them too."],
   ["Trading fours", "After the solos, players often trade fours: you play four bars, the drummer plays four, you play four. Count the form, so you both come home together."],
   ["Endings", "Watch or listen for the leader. Some tunes repeat the last four bars three times: that is a tag. And if everything falls apart, listen to the bass. The bass knows where one is."]],
