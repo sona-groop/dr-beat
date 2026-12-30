@@ -23,6 +23,8 @@ before a rehearsal or a game, also when it is closed.
 ## What you do
 
 - Get dressed for the field or the stage, in the right order, and hang your uniform up again.
+  The band wears green, gold, purple and silver.
+- Clean your uniforms. Grass, mud, mustard, valve oil: find what helps against each stain, and brush in time.
 - Pack your things. Fill your water jug by ear: the sound climbs as it gets full.
 - Marching makes you thirsty and tired. Drink, rest in the shade, or the sergeant takes you off the field.
 - Eat. You get hungry, and nobody plays on an empty stomach. Fill your tray in the cafeteria, pack a lunch
@@ -57,7 +59,7 @@ quiz. Every year ends with an exam.
 
 ## Goals
 
-Three new daily goals each day, nine missions for each year, and 45 achievements.
+Three new daily goals each day, ten missions for each year, and 48 achievements.
 
 ## The keys
 

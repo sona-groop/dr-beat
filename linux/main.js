@@ -516,7 +516,7 @@ async function selfTest(w) {
     else if (id === "pack") { await shot("d6-pack"); for (let n = 0; n < w.view.items.length; n++) if (w.view.items[n].t === "check") w.widgets[n].set_active(true); press(/^G\. /); }
     else if (id === "dress") { await shot("d7-dress"); const b = w.view.items.findIndex(x => /^wear:/.test(x.act)); const n = G.page.on.length + G.page.bad; w.widgets[b + n % w.view.items.length].clicked(); if (n > 60) throw new Error("never dressed"); }
     else if (id.startsWith("food")) { await shot("e0-food"); if (G.P.food < 40) main(); else press(/^Back/); }
-    else if (id.startsWith("quiz")) { await shot("d9-quiz"); answer(); } else if (id === "meal" || id === "bus" || id === "bustalk" || id === "walk" || id.startsWith("teach")) { await shot("e1-" + id); main(); }
+    else if (id.startsWith("quiz")) { await shot("d9-quiz"); answer(); } else if (id === "meal" || id === "clean" || id === "bus" || id === "bustalk" || id === "walk" || id.startsWith("teach")) { await shot("e1-" + id); main(); }
     else throw new Error("lost in a rehearsal on " + w.view.id); await pause(5); } must(!G.P.run, "the rehearsal ends"); };
   await shot("d0-signin");
   press(/^N\. Sign up as a new band member/); w.entries.name.set_text("Test Player"); w.act("newclock", "pace"); await shot("d1-new"); press(/^Join the band/); must(G.P && G.P.name === "Test Player", "player made"); await shot("d2-home");
@@ -528,6 +528,7 @@ async function selfTest(w) {
   }
   if (many >= 4 && !GLib.getenv("BP_SKILLS")) for (const n of [0, 2, 3]) {   // the tour: a school day, the bus, the walk
     G.P.week = 4; w.act("home"); const e = DB.events(G.P)[n]; DB.events(G.P).slice(0, n).forEach(x => { G.P.done[x.id] = G.P.done[x.id] || { s: 1, how: "on" }; }); w.act("event:" + e.id); await session(); must(G.P.done[e.id], e.title + " is done"); w.act("home"); }
+  G.P.soil.march = { d: 70, s: ["grass", "mustard"] }; w.act("home"); w.act("locker"); await shot("e2-locker"); w.act("clean:march"); await shot("e2-clean"); for (let i = 0; i < 20 && G.P.clean; i++) { if (G.live) await play(); else if (w.view.items.some(x => x.act === "scrub")) press(/^N\. Brush/); else w.widgets[w.view.items.findIndex(x => x.act === "care:0")].clicked(); await pause(5); } must(G.P.cnt.wash === 1, "the uniform is clean"); w.act("home");
   const only = GLib.getenv("BP_SKILLS");   // tests: only these exercises, so that parts can run side by side
   for (const a of only ? only.split(",") : ["skill:commands", "skill:drill", "skill:march", "skill:tune", "skill:breath", "skill:solo", "lag", "playsong:fight", "listen:blues"]) { w.act("practice"); w.act(a); await play(); if (a === "lag" && TEST_AUDIO) must(Math.abs(w.S.lag) < 0.08, "the timing check, " + w.S.lag); }
   w.act("practice"); w.act("skill:drill"); await pause(60); key("escape"); must(!G.live && w.view.id === "practice", "Escape leaves an exercise");

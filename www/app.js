@@ -260,6 +260,7 @@ window.appSelfTest = async () => {
       else if (/^(meal|bus|walk|teach)$/.test(G.page.id)) { await shot("wb-" + G.page.id); main(); } else throw new Error("lost on " + G.page.id); await wait(1); }
     await shot("w9-result"); act("home"); must(trip ? G.P.done[trip.id] : Object.keys(G.P.done).length === n + 1, "event " + (n + 1) + " is done");
   }
+  G.P.soil.march = { d: 70, s: ["grass", "mustard"] }; act("home"); act("locker"); act("clean:march"); await shot("wc-clean"); for (let i = 0; i < 20 && G.P.clean; i++) { if (G.live) await exercise(); else click(new RegExp("^" + (G.P.clean.steps[G.P.clean.i] === "scrub" ? "N" : G.P.clean.order.indexOf(0) + 1) + "\\. ")); await wait(1); } must(G.P.cnt.wash === 1, "the uniform is clean"); act("home");
   for (const a of ["skill:drill", "skill:march", "skill:tune", "skill:breath", "skill:solo", "skill:commands", "playsong:saints", "lag"]) { act("practice"); act(a); await exercise(); }
   act("practice"); act("skill:drill"); { const L = G.live; run(DB.tick(G, 1, false)); const b = [...document.querySelectorAll("main button")][0]; b.dispatchEvent(new PointerEvent("pointerdown", { button: 0 })); b.click(); must(G.live === L, "touch"); press("Escape"); must(!G.live, "Escape leaves"); }
   for (const a of ["week", "goals", "practice", "song:fight", "courses", "school", "teach:math", "food", "meal", "locker", "booth", "record", "badges", "sounds", "help", "settings", "home"]) { act(a); await shot("wa-" + a.replace(":", "-")); }
