@@ -13,13 +13,44 @@ finish, and the tour.
 - Marching rehearsal: Monday and Wednesday, 3:30 in the afternoon.
 - Jazz band: Tuesday and Thursday, 7 in the morning. Jazz concerts: on evenings and Sundays, in a cafe, in the
   park, in the school auditorium, at a home for old people, at a swing dance, and at the festival.
-- Football games: Friday evening. Contests: Saturday.
+- Games: Friday evening. Contests: Saturday. Marching awards night: at the end of the fall.
 - School days: from 8 in the morning. Classes in music: in the evening, about an hour each.
 
 Check-in opens an hour before. If you are early, you get the most points. What you miss can be
 made up at any time. If you like it better, choose "my own pace": then the next thing always waits for you.
 A rehearsal is short, normal, or as long as in real life, up to two hours and more. The game can remind you
 before a rehearsal or a game, also when it is closed.
+
+## The seasons and the weather
+
+The game follows the real season. Fall: football, field contests, and the marching awards night. Winter: basketball,
+and the band marches in the gym, with contests for the color guard and the drumline. Spring: field festivals.
+Summer: baseball and field shows. At your own pace, the seasons follow the story.
+
+The weather fits the season, and it has a say. Thunder: go inside at once, and wait 30 minutes after the last
+thunder. Dangerous heat and snow: the rehearsal moves to the gym. Rain, wind and cold ask something of you, too. The
+wrong choice costs points, and in thunder or heat also a mark. Press W on the home page for the season and the weather.
+
+If you like, the game uses the real weather in your town. This is off until you turn it on. Then only the name of the
+town is sent to Open-Meteo.com, a free weather service. Weather data by [Open-Meteo.com](https://open-meteo.com),
+CC BY 4.0. For real storms, listen to your local weather service, not to a game.
+
+## The color guard
+
+Six AI members with flags, and their captain Nova. Each has a skill of their own. The wind makes it harder, a band that
+plays in time makes it easier, and who drops a flag practices and gets better. They fly at games, contests and
+parades. You can fly, too: toss, dip, sweep and spin, one move every eight counts.
+
+## Awards
+
+Each marching contest ends with an awards ceremony, with four captions: music, marching, drumline and color guard. In
+the fall there is a marching awards night, with awards for what you did yourself. Your trophies are in your record.
+
+## Pictures that move
+
+For those who can see them: the whole band on the field, the drumline with moving sticks, the brass and the woodwinds
+marching, the flags waving in the wind, and rain and snow. For those who cannot: everything in them is also told in
+words and sounds, with left and right where they are. Nothing flashes, and the movement can be turned off.
 
 ## Be on time
 
@@ -52,7 +83,7 @@ before each event instead. All of this can be turned off in the settings.
 
 ## The directors
 
-Dr. Beat, Sergeant Stone, Ms. Rivers and your section leader Jamie speak with Piper AI voices on Windows and
+Dr. Beat, Sergeant Stone, Ms. Rivers, Nova and your section leader Jamie speak with Piper AI voices on Windows and
 Linux. They listen to each exercise, tell you what happened ("you rush", "leave a hole"), remember it, and
 give you an assignment for what is weakest. This works inside the game, on your device, without the
 internet. It is not an online AI service, and nothing you do is sent anywhere.
@@ -71,7 +102,7 @@ quiz. Every year ends with an exam.
 
 ## Goals
 
-Three new daily goals each day, twelve missions for each year, and 53 achievements.
+Three new daily goals each day, thirteen missions for each year, and 57 achievements.
 
 ## The keys
 
@@ -88,7 +119,7 @@ itself, also in the middle of a rehearsal. Everything stays on your device.
 
 ## Sound
 
-Everything is uncompressed: 24 bit, 48,000 hertz. The instruments are real recordings by Versilian Studios
+Everything is uncompressed: 24 bit, 48,000 hertz, stereo. That is 2304 kilobits a second; the best MP3 has 320. The instruments are real recordings by Versilian Studios
 (VSCO 2 Community Edition and VCSL), which they gave to everybody under CC0. The list is in
 `www/samples/SOURCES.md`. The band, the tunes, the whistle and the crowd are put together by the game itself.
 The tunes are original, or old enough to belong to everybody.

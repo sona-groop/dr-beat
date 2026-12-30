@@ -150,9 +150,27 @@ public class MainActivity extends Activity implements TextToSpeech.OnInitListene
                 case "say": say(id, a); return;
                 case "hush": speaking.clear(); if (ttsReady) tts.stop(); reply(id, true, "true"); return;
                 case "away": away(a.optJSONArray("jobs")); reply(id, true, "true"); return;
+                case "sky": sky(id, a.optString("url")); return;
                 case "voices": reply(id, true, voices()); return;
                 default: reply(id, false, "unknown");
             }
+        }
+
+        /** The real weather, only if the player asked for it: from Open-Meteo.com, and from nowhere else. */
+        private void sky(final int id, final String url) {
+            if (!url.matches("https://(geocoding-api|api)\\.open-meteo\\.com/v1/.*")) { reply(id, false, "not allowed"); return; }
+            new Thread(() -> {
+                java.net.HttpURLConnection c = null;
+                try {
+                    c = (java.net.HttpURLConnection) new java.net.URL(url).openConnection();
+                    c.setConnectTimeout(15000); c.setReadTimeout(15000); c.setInstanceFollowRedirects(false); c.setRequestProperty("User-Agent", "DrBeat");
+                    if (c.getResponseCode() != 200) throw new IOException("HTTP " + c.getResponseCode());
+                    java.io.ByteArrayOutputStream out = new java.io.ByteArrayOutputStream(); byte[] b = new byte[8192]; int n;
+                    try (InputStream in = c.getInputStream()) { while ((n = in.read(b)) > 0 && out.size() < 400000) out.write(b, 0, n); }
+                    reply(id, true, out.toString("UTF-8"));
+                } catch (Exception e) { reply(id, false, "no weather"); }
+                finally { if (c != null) c.disconnect(); }
+            }).start();
         }
 
         /** Reminders while the game is closed: one notification for each rehearsal, class or game. */

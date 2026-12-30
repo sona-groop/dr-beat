@@ -18,5 +18,5 @@ for _ in $(seq 50); do [ -s "$T/displayno" ] && break; sleep 0.1; done
 D=":$(cat "$T/displayno")"; { [ "$D" != ":" ] && [ "$D" != ":0" ]; } || { echo "Refusing to use the real display"; exit 1; }
 env -i PATH="$PATH" GI_TYPELIB_PATH="${GI_TYPELIB_PATH:-}" PYTHONPATH="${PYTHONPATH:-}" XDG_DATA_DIRS="${XDG_DATA_DIRS:-}" GST_PLUGIN_SYSTEM_PATH_1_0="${GST_PLUGIN_SYSTEM_PATH_1_0:-}" \
   HOME="$T/home" XDG_RUNTIME_DIR="$T/run" XDG_CONFIG_HOME="$T/home/.config" XDG_DATA_HOME="$T/data" XDG_CACHE_HOME="$T/home/.cache" \
-  DISPLAY="$D" BP_SILENT=1 BP_SAY=1 TEST_DIR="$T" AT_SPI_LAUNCHER="$L" ATSPI_DBUS_IMPLEMENTATION=dbus-daemon LANG=C.UTF-8 \
+  DISPLAY="$D" BP_SILENT=1 BP_SAY=1 TEST_PART="${TEST_PART:-}" TEST_DIR="$T" AT_SPI_LAUNCHER="$L" ATSPI_DBUS_IMPLEMENTATION=dbus-daemon LANG=C.UTF-8 \
   dbus-run-session -- timeout 170 python3 tests/accessibility_test.py

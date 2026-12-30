@@ -107,7 +107,7 @@ D=$DATA/dr-beat-program
 say "Installing into $D."
 rm -rf "$D.new"
 mkdir -p "$D.new/www" "$D.new/linux" "$BIN" "$DATA/applications" "$DATA/icons/hicolor/scalable/apps"
-cp "$SRC"/www/songs.js "$SRC"/www/sounds.js "$SRC"/www/courses.js "$SRC"/www/life.js "$SRC"/www/data.js "$SRC"/www/game.js "$SRC"/www/draw.js "$D.new/www/"
+cp "$SRC"/www/songs.js "$SRC"/www/sounds.js "$SRC"/www/courses.js "$SRC"/www/life.js "$SRC"/www/season.js "$SRC"/www/data.js "$SRC"/www/game.js "$SRC"/www/draw.js "$D.new/www/"
 cp -r "$SRC"/www/samples "$D.new/www/"
 cp "$SRC"/linux/main.js "$SRC"/linux/makesounds.js "$SRC"/linux/away.js "$SRC"/linux/speak_helper.py "$SRC"/linux/app_voices.py "$D.new/linux/"
 cp "$SRC/LICENSE" "$D.new/"

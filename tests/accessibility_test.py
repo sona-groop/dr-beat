@@ -92,12 +92,25 @@ for _ in range(12):
     if q and q[1] == "Your name": break
 x("type", "Ann"); settle(0.3); press("Return", 0.8); look("The band room")
 press("n", 0.6); look("Your uniform"); h = press("f", 0.6); print("  the jug:", h); must(h and "Stop the water" in h[1], "the water button is heard"); settle(1); h = press("space", 0.8); print("  after:", h); look("Your locker"); back("band room")
-for k, title in [("1", "week 1"), ("2", "Goals"), ("3", "practice room"), ("4", "Courses"), ("5", "locker"), ("6", "record"), ("7", "School"), ("8", "Food"), ("9", "attendance book"), ("s", "Settings"), ("h", "Help")]: go(k, title); back("band room")
+PART = os.environ.get("TEST_PART", "")   # 1: every page. 2: what happens on them. Nothing: both. So the two can run side by side
+if PART != "2":
+  for k, title in [("1", "week 1"), ("2", "Goals"), ("3", "practice room"), ("4", "Courses"), ("5", "locker"), ("6", "record"), ("7", "School"), ("8", "Food"), ("9", "attendance book"), ("s", "Settings"), ("h", "Help")]: go(k, title); back("band room")
+  go("w", "The season and the weather")   # the moving picture must not say anything, and the real weather is a choice
+  heard.clear(); settle(1.5); must(not heard, "the waving flags are silent: " + str(heard[:2]))
+  for _ in range(14):
+    q = press("Tab", 0.05)
+    if q and q[0] == "combo box": break
+  x("key", "space"); settle(0.5); x("key", "Down"); settle(0.3); x("key", "Return"); settle(0.6); tree = walk(frame(), []); must(any("real weather in your town" in t[1] for t in tree if t[0] == "combo box"), "the real weather is chosen"); must(any(t[1] == "Town, and state or country" for t in tree), "the town has a name"); look("The season and the weather"); back("band room")
+if PART == "1":
+  log = open(T + "/log").read(); must("JS ERROR" not in log and "CRITICAL" not in log, "errors in the log: " + log[-600:]); app.terminate(); launcher.terminate()
+  print("ACCESSIBILITY %s: %d checks, %d faults" % ("OK" if not bad else "NOT OK", n, len(bad))); sys.exit(1 if bad else 0)
 press("7", 0.4); press("1", 0.5); look("Math"); h = press("n", 0.8); print("  a question:", h); must(h and h[1].startswith("1. "), "the first answer is heard"); look("Math class"); back("School"); back("band room")
 press("8", 0.4); h = press("c", 0.6); print("  the cafeteria:", h); look(frame().get_name()); h = press("e", 0.8); print("  after eating:", h); look("Food"); back("band room")
 press("n", 0.6); look("Before"); h = press("2", 0.6); print("  after eating:", h); must(h and h[1], "a place after a minute was used"); press("x", 0.5); look("You cannot come"); press("Escape", 0.4); back("band room")
-press("n", 0.6); press("g", 0.8); h = press("n", 0.8); print("  the wardrobe:", h); must(h and h[1].startswith("1. "), "the first piece is heard"); look("The wardrobe"); h = press("1", 0.6); must(h and h[1].startswith("1. "), "the next piece is heard"); look("The wardrobe"); press("Escape", 0.5); back("band room")
-press("3", 0.4); h = press("4", 0.8); print("  drill:", h); must(h and "Forward" in h[1], "the first direction button is heard"); look("Drill"); back("practice room")
+press("n", 0.6); press("g", 0.8); h = press("n", 0.8)
+if "The weather" in frame().get_name(): print("  the weather:", h); must(h and h[1].startswith("1. "), "the first answer about the weather is heard"); look("The weather"); press("1", 0.8); h = press("n", 0.8)
+print("  the wardrobe:", h); must(h and h[1].startswith("1. "), "the first piece is heard"); look("The wardrobe"); h = press("1", 0.6); must(h and h[1].startswith("1. "), "the next piece is heard"); look("The wardrobe"); press("Escape", 0.5); back("band room")
+press("3", 0.4); h = press("g", 0.8); print("  flag work:", h); must(h and "Toss" in h[1], "the first flag button is heard"); look("Flag work"); back("practice room"); h = press("4", 0.8); print("  drill:", h); must(h and "Forward" in h[1], "the first direction button is heard"); look("Drill"); back("practice room")
 press("1", 0.6); settle(0.5); n0 = frame().get_name(); press("Return", 0.4); must(n0 == frame().get_name() or "first commands" in frame().get_name(), "Enter answers in an exercise"); back("practice room"); back("band room")
 print("  focus messages for one Tab:", sorted(set(twice))); log = open(T + "/log").read(); must("JS ERROR" not in log and "CRITICAL" not in log, "errors in the log: " + log[-600:])
 app.terminate(); launcher.terminate()

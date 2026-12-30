@@ -24,7 +24,7 @@ let stored = null, firstRun = true;
 try { stored = JSON.parse(localStorage.getItem(KEY)); firstRun = !stored; } catch (e) { stored = null; }
 const plat = { name: host.platform, voiceChoice: true, piper: WINDOWS, canQuit: WINDOWS, phoneVoices: [], pos: () => trackPos(), ready: names => prepped(names) };
 const G = DB.newGame(stored, plat), S = G.S;
-if (firstRun) S.speech = !host.screenReader();
+if (firstRun) { S.speech = !host.screenReader(); if (window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches) S.motion = false; }
 if (TEST) { S.sounds = false; S.ambience = false; S.speech = false; }
 function persist() { G.dirty = false; try { localStorage.setItem(KEY, JSON.stringify(G.store)); } catch (e) { /* full */ } }
 host.on(e => { if (e && e.type === "voice") status(e.text); });
@@ -171,12 +171,16 @@ function run(evs) {
     if (e.pre) booth.pre(e.pre, e.who);
     if (e.track !== undefined) playTrack(e.track);
     if (e.say) { if (e.who === "help") say(e.say, e.urgent, e.force); else booth.add(e.say, e.who, e.urgent); }
+    if (e.weather) sky(e.weather);
     if (e.quit) { persist(); host.call("quit", {}).catch(() => {}); }
   }
   if (G.dirty) persist();
   applyLooks();
   if (G.pv !== shownPv) render(); else if (canvas) draw();
 }
+// The real weather, only if the player asked for it. On Windows and Android the program itself asks, not this page.
+function getJson(url) { return host.platform === "web" ? fetch(url, { referrerPolicy: "no-referrer", credentials: "omit" }).then(r => { if (!r.ok) throw new Error("HTTP " + r.status); return r.json(); }) : host.call("sky", { url }); }
+function sky(town) { DB.SKY.ask(getJson, town).then(r => run(DB.act(G, "sky", r)), e => { console.log("weather: " + e); run(DB.act(G, "skyfail")); }); }
 let told = "";
 function away(jobs) { const l = JSON.stringify(jobs || null); if (l !== told) { told = l; host.call("away", { jobs: jobs || null }).catch(() => {}); } }
 function act(a, value) { audio(); run(DB.act(G, a, value, values())); }
@@ -199,7 +203,7 @@ function render() {
   const h = el("h1", { text: v.title, tabindex: "-1" }); m.appendChild(h);
   document.title = v.title + " - " + DB.NAME;
   canvas = null;
-  if (v.scene && S.pictures) { canvas = el("canvas", { width: "900", height: v.live ? "480" : "240", "aria-hidden": "true" }); m.appendChild(canvas); }
+  if (v.scene && S.pictures) { canvas = el("canvas", { width: "900", height: v.live ? "480" : v.scene.band ? "340" : "240", "aria-hidden": "true" }); m.appendChild(canvas); }
   (v.lines || []).forEach(t => m.appendChild(el("p", { text: t })));
   const box = el("div", { cls: v.live ? "row" : "items" }); m.appendChild(box);
   let focus = null;
@@ -209,7 +213,7 @@ function render() {
     else if (it.t === "text") node = target = el("p", { text: it.text, tabindex: "0" });
     else if (it.t === "check") { const id = "c" + i, c = el("input", { type: "checkbox", id }); c.checked = !!it.value; c.addEventListener("change", () => act(it.act, c.checked)); target = c; node = el("div", { cls: "check" }, [c, el("label", { for: id, text: it.label })]); }
     else if (it.t === "choose") { const id = "s" + i, s = el("select", { id }); it.options.forEach(o => { const op = el("option", { value: String(o[0]), text: o[1] }); if (String(o[0]) === String(it.value)) op.selected = true; s.appendChild(op); }); s.addEventListener("change", () => act(it.act, s.value)); target = s; node = el("div", { cls: "entry" }, [el("label", { for: id, text: it.label }), s]); }
-    else if (it.t === "entry") { const id = "e" + i, inp = el("input", { id, type: it.secret ? "password" : "text", autocomplete: "off", maxlength: "30", "data-entry": it.id }); inp.addEventListener("keydown", ev => { if (ev.key === "Enter" && it.submit) { ev.preventDefault(); act(it.submit); } }); target = inp; node = el("div", { cls: "entry" }, [el("label", { for: id, text: it.label }), inp]); if (!focus) focus = inp; }
+    else if (it.t === "entry") { const id = "e" + i, inp = el("input", { id, type: it.secret ? "password" : "text", autocomplete: "off", maxlength: "30", "data-entry": it.id }); inp.addEventListener("keydown", ev => { if (ev.key === "Enter" && it.submit) { ev.preventDefault(); act(it.submit); } }); target = inp; node = el("div", { cls: "entry" }, [el("label", { for: id, text: it.label }), inp]); if (!focus && !it.later) focus = inp; }
     if (target) target.dataset.i = String(i);
     if (node) box.appendChild(node);
   });
@@ -218,9 +222,13 @@ function render() {
   focus.focus();
   if (canvas) { drawn = 0; draw(); }   // a new page is always drawn, however soon after the last one
   if (v.live && !timer) { lastT = performance.now(); timer = setInterval(tick, 20); if (ANDROID && window.AppNative.keepAwake) window.AppNative.keepAwake(true); }
+  if (v.scene && v.scene.moves && canvas && !v.live) requestAnimationFrame(wave);
   if (!v.live && timer) { clearInterval(timer); timer = 0; if (ANDROID && window.AppNative.keepAwake) window.AppNative.keepAwake(false); }
 }
-function draw() { if (!canvas || performance.now() - drawn < 30) return; drawn = performance.now(); const sc = DB.view(G).scene; if (sc) DBDR.scene(DBDR.canvasPen(canvas.getContext("2d")), sc, canvas.width, canvas.height, S.contrast); }
+// Between the exercises, the flags go on waving: about 15 pictures a second, and none while the window is hidden.
+let waving = false;
+function wave() { if (waving) return; waving = true; const step = () => { if (!canvas || G.live || !(DB.picture(G) || {}).moves) { waving = false; return; } if (performance.now() - drawn > 62) { try { draw(); } catch (e) { waving = false; return; } } requestAnimationFrame(step); }; step(); }
+function draw() { if (!canvas || performance.now() - drawn < 30) return; drawn = performance.now(); const sc = DB.picture(G); if (sc) DBDR.scene(DBDR.canvasPen(canvas.getContext("2d")), sc, canvas.width, canvas.height, S.contrast); }
 // An error must never stop the game: it goes to the log, and the game goes on.
 function tick() { const now = performance.now(), dt = Math.min(0.1, (now - lastT) / 1000); lastT = now; try { run(DB.tick(G, dt, booth.busy())); } catch (e) { console.log("game tick: " + (e && e.stack || e)); } }
 
@@ -257,14 +265,15 @@ window.appSelfTest = async () => {
     if (trip) act("event:" + trip.id); else click(/^N\. Next/); must(G.page.id === "slot", "the small clock"); await shot("wd-slot"); click(/^G\. /); for (let i = 0; i < 300 && G.page.id !== "result"; i++) {
       if (G.live) await exercise(); else if (G.page.id === "session") { await shot("w4-session"); click(G.P.food < 20 ? /^E\. / : G.P.water < 45 ? (G.P.jug >= 5 ? /^D\. / : /^F\. /) : /^N\. /); } else if (G.page.id === "pack") { document.querySelectorAll("main input[type=checkbox]").forEach(c => c.click()); await shot("w6-pack"); click(/^G\. /); }
       else if (G.page.id === "lesson") { await shot("w7-lesson"); click(/^N\. /); } else if (G.page.id === "quiz") { await shot("w8-quiz"); click(new RegExp("^" + (G.P.quiz.items[G.P.quiz.i].r + 1) + "\\. ")); } else if (G.page.id === "food") { if (G.P.food < 40) main(); else click(/^Back/); } else if (G.page.id === "dress") { const s = DBD.DRESS[G.page.set], on = G.page.on; act("wear:" + s.list.find(x => !on.includes(x[0]) && x[3].every(y => on.includes(y)))[0]); }
-      else if (G.page.id === "pick") { await shot("we-pick"); act("pick:0"); }
+      else if (G.page.id === "wx") { await shot("wf-wx"); act("wxdo:0"); } else if (G.page.id === "pick") { await shot("we-pick"); act("pick:0"); }
       else if (/^(meal|bus|walk|teach)$/.test(G.page.id)) { await shot("wb-" + G.page.id); main(); } else throw new Error("lost on " + G.page.id); await wait(1); }
     await shot("w9-result"); act("home"); must(trip ? G.P.done[trip.id] : Object.keys(G.P.done).length === n + 1, "event " + (n + 1) + " is done");
   }
   G.P.soil.march = { d: 70, s: ["grass", "mustard"] }; act("home"); act("locker"); act("clean:march"); await shot("wc-clean"); for (let i = 0; i < 20 && G.P.clean; i++) { if (G.live) await exercise(); else click(new RegExp("^" + (G.P.clean.steps[G.P.clean.i] === "scrub" ? "N" : G.P.clean.order.indexOf(0) + 1) + "\\. ")); await wait(1); } must(G.P.cnt.wash === 1, "the uniform is clean"); act("home");
-  for (const a of ["skill:drill", "skill:march", "skill:tune", "skill:breath", "skill:solo", "skill:commands", "playsong:saints", "lag"]) { act("practice"); act(a); await exercise(); }
+  for (const a of ["skill:flags", "watchsong:lightning", "watchsong:cadence", "skill:drill", "skill:march", "skill:tune", "skill:breath", "skill:solo", "skill:commands", "playsong:saints", "lag"]) { act("practice"); act(a); await exercise(); }
   act("practice"); act("skill:drill"); { const L = G.live; run(DB.tick(G, 1, false)); const b = [...document.querySelectorAll("main button")][0]; b.dispatchEvent(new PointerEvent("pointerdown", { button: 0 })); b.click(); must(G.live === L, "touch"); press("Escape"); must(!G.live, "Escape leaves"); }
-  for (const a of ["week", "goals", "practice", "song:fight", "courses", "school", "teach:math", "food", "meal", "locker", "book", "booth", "record", "badges", "sounds", "help", "settings", "home"]) { act(a); await shot("wa-" + a.replace(":", "-")); }
+  { act("weather"); must(canvas && DB.picture(G).moves, "the flags wave"); const p = () => canvas.toDataURL(), one = p(); await wait(400); if (!document.hidden) must(p() !== one, "the picture moves"); S.motion = false; act("home"); act("weather"); const two = p(); await wait(300); must(p() === two, "the picture stands still"); S.motion = true; DB.act(G, "wxmode", "real"); DB.act(G, "sky", { name: "Test Town", current: { temperature_2m: 25, weather_code: 73 } }); act("weather"); must(/snow/.test(document.querySelector("main").textContent), "real snow"); await shot("wf-snow"); DB.act(G, "wxmode", "story"); }
+  for (const a of ["weather", "week", "goals", "practice", "song:fight", "courses", "school", "teach:math", "food", "meal", "locker", "book", "booth", "record", "badges", "sounds", "help", "settings", "home"]) { act(a); await shot("wa-" + a.replace(":", "-")); }
   await new Promise((res, rej) => { let n = 0; const t = setInterval(() => { if (loaded) { clearInterval(t); res(); } else if (n++ > 200) { clearInterval(t); rej(new Error("the recordings did not load")); } }, 50); }); const b = DBS.make("T~fight~0~4~L~trumpet~150~0~0~1"); let m = 0; for (const x of b.l) m = Math.max(m, Math.abs(x)); must(m > 0.1 && m <= 1, "the band plays, " + m);
   told = ""; await host.call("away", { jobs: [{ at: Date.now() + 3600000, text: "test" }] }).catch(() => {}); await host.call("away", { jobs: null }).catch(() => {}); must(localStorage.getItem(KEY), "saved");
   return "OK " + DB.rank(G.P) + ", " + G.P.total + " points";

@@ -5,7 +5,7 @@
 
 stdenv.mkDerivation {
   pname = "dr-beat";
-  version = "1.4.0";
+  version = "1.5.0";
   src = lib.cleanSource ./.;
   nativeBuildInputs = [ wrapGAppsHook3 gobject-introspection ];
   buildInputs = [ gjs gtk3 at-spi2-core libsoup_3 glib-networking gsettings-desktop-schemas
@@ -15,7 +15,7 @@ stdenv.mkDerivation {
     runHook preInstall
     d=$out/share/dr-beat
     mkdir -p $d/www $d/linux $out/bin
-    cp www/songs.js www/sounds.js www/courses.js www/life.js www/data.js www/game.js www/draw.js $d/www/
+    cp www/songs.js www/sounds.js www/courses.js www/life.js www/season.js www/data.js www/game.js www/draw.js $d/www/
     cp -r www/samples $d/www/
     cp linux/main.js linux/makesounds.js linux/away.js linux/speak_helper.py linux/app_voices.py $d/linux/
     cat > $out/bin/dr-beat <<SH

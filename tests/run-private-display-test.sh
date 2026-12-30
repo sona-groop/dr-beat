@@ -6,7 +6,7 @@
 # or accessibility bus. With BP_TEST_AUDIO=1 and BP_PIPER set, the real voices speak,
 # into a silent output, and BP_KEEP_WAV keeps what they said. BP_SPEED=30 plays in fast motion, and
 # BP_EVENTS=1 goes to one event only (default: 4). BP_SKILLS=lag,skill:drill
-# plays only those exercises.
+# plays only those exercises. BP_SKY="Paris, Texas" also asks for the real weather there.
 #   nix-shell -p gjs gtk3 libsoup_3 glib-networking gst_all_1.gstreamer gst_all_1.gst-plugins-base gst_all_1.gst-plugins-good xvfb dbus gobject-introspection --run 'bash tests/run-private-display-test.sh'
 set -euo pipefail
 echo 900 > /proc/self/oom_score_adj 2>/dev/null || true   # if memory runs out, this test stops first, not the screen reader
@@ -23,6 +23,6 @@ D=":$(cat "$T/displayno")"; [ "$D" != ":0" ] || { echo "Refusing to use the real
 QUIET=BP_SILENT; [ -n "${BP_TEST_AUDIO:-}" ] && QUIET=BP_TEST_AUDIO
 env -i PATH="$PATH" GI_TYPELIB_PATH="${GI_TYPELIB_PATH:-}" XDG_DATA_DIRS="${XDG_DATA_DIRS:-}" GST_PLUGIN_SYSTEM_PATH_1_0="${GST_PLUGIN_SYSTEM_PATH_1_0:-}" GIO_EXTRA_MODULES="${GIO_EXTRA_MODULES:-}" \
   HOME="$T/home" XDG_RUNTIME_DIR="$T/run" XDG_CONFIG_HOME="$T/config" XDG_DATA_HOME="$T/data" XDG_CACHE_HOME="$T/cache" \
-  DISPLAY="$D" NO_AT_BRIDGE=1 "$QUIET=1" BP_SELFTEST=1 BP_SHOTS="${BP_SHOTS:-}" BP_PIPER="${BP_PIPER:-}" BP_KEEP_WAV="${BP_KEEP_WAV:-}" BP_SELFTEST_CALLS="${BP_SELFTEST_CALLS:-}" BP_SPEED="${BP_SPEED:-}" BP_EVENTS="${BP_EVENTS:-}" BP_SKILLS="${BP_SKILLS:-}" \
-  dbus-run-session -- timeout 900 gjs linux/main.js 2>&1 | grep -E 'SELFTEST|fell back|rror|sound ' | grep -v Gtk-WARNING | head -20
+  DISPLAY="$D" NO_AT_BRIDGE=1 "$QUIET=1" BP_SELFTEST=1 BP_SHOTS="${BP_SHOTS:-}" BP_PIPER="${BP_PIPER:-}" BP_KEEP_WAV="${BP_KEEP_WAV:-}" BP_SELFTEST_CALLS="${BP_SELFTEST_CALLS:-}" BP_SPEED="${BP_SPEED:-}" BP_EVENTS="${BP_EVENTS:-}" BP_SKILLS="${BP_SKILLS:-}" BP_SKY="${BP_SKY:-}" \
+  dbus-run-session -- timeout 900 gjs linux/main.js 2>&1 | grep -E 'SELFTEST|^SKY|fell back|rror|sound ' | grep -v Gtk-WARNING | head -20
 echo "Sound files made: $(ls "$T/cache/dr-beat/sounds-"* 2>/dev/null | wc -l)"

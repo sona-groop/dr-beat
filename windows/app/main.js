@@ -83,6 +83,8 @@ async function synth(a) {
 const methods = {
   synth,
   quit: () => { if (away.length && !TEST) { if (win) win.close(); } else app.quit(); return true; },
+  // The real weather, only if the player asked for it: from Open-Meteo.com, and from nowhere else.
+  sky: async a => { if (!/^https:\/\/(geocoding-api|api)\.open-meteo\.com\/v1\//.test(a.url || "")) throw new Error("not allowed"); const r = await fetch(a.url, { signal: AbortSignal.timeout(20000), headers: { "User-Agent": "DrBeat" } }); if (!r.ok) throw new Error("HTTP " + r.status); return r.json(); },
   away: a => { setAway(a.jobs); return true; },
   shot: async a => { if (!TEST || !process.env.BP_SHOTS || !/^[\w-]+$/.test(a.name || "")) return false; const img = await win.webContents.capturePage(); fs.writeFileSync(path.join(process.env.BP_SHOTS, a.name + ".png"), img.toPNG()); return true; }
 };

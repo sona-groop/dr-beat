@@ -19,7 +19,7 @@ const WWW = GLib.getenv("BP_WWW") || GLib.build_filenamev([HERE, "..", "www"]);
 const SILENT = !!GLib.getenv("BP_SILENT");            // tests: no speech, no sound
 const TEST_AUDIO = !!GLib.getenv("BP_TEST_AUDIO");    // tests: real voices, but every sound goes to a silent output
 function readText(path) { const [, bytes] = GLib.file_get_contents(path); return new TextDecoder().decode(bytes); }
-const { DBS, DB, DBDR } = (0, eval)(["songs.js", "sounds.js", "courses.js", "life.js", "data.js", "game.js", "draw.js"].map(f => readText(GLib.build_filenamev([WWW, f]))).join("\n;\n") + "\n;({ DBS, DB, DBDR })");
+const { DBS, DB, DBDR } = (0, eval)(["songs.js", "sounds.js", "courses.js", "life.js", "season.js", "data.js", "game.js", "draw.js"].map(f => readText(GLib.build_filenamev([WWW, f]))).join("\n;\n") + "\n;({ DBS, DB, DBDR })");
 const NAME = DB.NAME;
 
 // ---- Files -------------------------------------------------------------------------------------------
@@ -186,6 +186,13 @@ function download(url, path) {
     });
   });
 }
+// The real weather, only if the player asked for it: the name of the town goes to Open-Meteo.com, and nothing else.
+function getJson(url) {
+  return new Promise((resolve, reject) => {
+    const msg = Soup.Message.new("GET", url); if (!msg) { reject(new Error("bad address")); return; }
+    session.send_and_read_async(msg, GLib.PRIORITY_DEFAULT, null, (s, r) => { try { const b = s.send_and_read_finish(r); if (msg.get_status() !== 200) throw new Error("HTTP " + msg.get_status()); resolve(JSON.parse(new TextDecoder().decode(b.get_data()))); } catch (e) { reject(e); } });
+  });
+}
 function isPiper(path) { try { const [ok, out, err] = GLib.spawn_sync(null, [path, "--help"], null, GLib.SpawnFlags.SEARCH_PATH, null); const t = new TextDecoder().decode(out) + new TextDecoder().decode(err); return ok && /--model/.test(t) && /output[-_]file/.test(t); } catch (e) { return false; } }
 function findPiper() {
   const env = GLib.getenv("BP_PIPER"); if (env && GLib.file_test(env, GLib.FileTest.IS_EXECUTABLE)) return env;
@@ -337,7 +344,7 @@ class Win {
     if (SILENT) { this.S.sounds = false; this.S.ambience = false; }
     this.speaker = new Speaker(); this.sounds = new Sounds(this); this.booth = new Booth(this);
     this.plat.piper = !!this.booth.piper; this.plat.piperMissing = !this.booth.piper && !SILENT;
-    this.timer = 0; this.shownPv = 0; this.shownId = ""; this.widgets = []; this.entries = {}; this.held = new Set();
+    this.timer = 0; this.waver = 0; this.shownPv = 0; this.shownId = ""; this.widgets = []; this.entries = {}; this.held = new Set();
     this.win = new Gtk.ApplicationWindow({ application: app, title: NAME, default_width: 980, default_height: 860 });
     this.css = new Gtk.CssProvider();
     Gtk.StyleContext.add_provider_for_screen(Gdk.Screen.get_default(), this.css, Gtk.STYLE_PROVIDER_PRIORITY_APPLICATION);
@@ -379,11 +386,12 @@ class Win {
       if (e.pre) this.booth.pre(e.pre, e.who);
       if (e.track) this.sounds.playTrack(e.track); else if (e.track === null) this.sounds.stopTrack();
       if (e.say) { if (e.who === "help") this.say(e.say, e.urgent, e.force); else this.booth.add(e.say, e.who, e.urgent); }
+      if (e.weather) this.sky(e.weather);
       if (e.quit) { GLib.idle_add(GLib.PRIORITY_DEFAULT, () => { this.quit(); return false; }); }
     }
     if (this.G.dirty) this.persist();
     if (this.styled !== this.S.large + "," + this.S.contrast) { this.styled = this.S.large + "," + this.S.contrast; this.applyStyle(); }
-    if (this.G.pv !== this.shownPv) this.render(); else if (this.area) this.area.queue_draw();
+    if (this.G.pv !== this.shownPv) this.render(); else if (this.area && GLib.get_monotonic_time() - (this.drawnAt || 0) > 38000) { this.drawnAt = GLib.get_monotonic_time(); this.area.queue_draw(); }   // 25 pictures a second are enough
   }
   // Reminders while the game is closed: a small program (away.js) shows them at their time.
   // It ends by itself, after the last one or when the game is opened again (then its file is gone).
@@ -394,6 +402,9 @@ class Win {
       if (!SILENT && !TEST_AUDIO) Gio.Subprocess.new(["gjs", GLib.build_filenamev([HERE, "away.js"]), AWAY], Gio.SubprocessFlags.STDOUT_SILENCE | Gio.SubprocessFlags.STDERR_SILENCE);
     } catch (e) { log("away: " + e); }
   }
+  sky(town) { DB.SKY.ask(getJson, town).then(r => { if (!this.gone) this.run(DB.act(this.G, "sky", r)); }, e => { log("weather: " + e); if (!this.gone) this.run(DB.act(this.G, "skyfail")); }); }
+  // Between the exercises, the flags go on waving: about 14 pictures a second.
+  wave() { if (this.waver) return; this.waver = GLib.timeout_add(GLib.PRIORITY_DEFAULT_IDLE, 70, () => { const sc = this.area && !this.G.live && DB.picture(this.G); if (this.gone || !sc || !sc.moves) { this.waver = 0; return false; } this.area.queue_draw(); return true; }); }
   act(a, value) { this.run(DB.act(this.G, a, value, this.values())); }
   values() { const v = {}; for (const id in this.entries) v[id] = this.entries[id].get_text(); return v; }
   // ---- Pages
@@ -403,8 +414,8 @@ class Win {
     const box = new Gtk.Box({ orientation: Gtk.Orientation.VERTICAL, spacing: 8, margin: 16 });
     const title = new Gtk.Label({ label: v.title, wrap: true, xalign: 0 }); title.get_style_context().add_class("title"); box.pack_start(title, false, false, 0);
     if (v.scene && this.S.pictures) {
-      const da = new Gtk.DrawingArea({ height_request: v.live ? 420 : 220, hexpand: true });
-      da.connect("draw", (_w, cr) => { const sc = DB.view(this.G).scene; if (sc) DBDR.scene(cairoPen(cr), sc, da.get_allocated_width(), da.get_allocated_height(), this.S.contrast); cr.$dispose(); return false; });
+      const da = new Gtk.DrawingArea({ height_request: v.live ? 420 : v.scene.band ? 310 : 220, hexpand: true });
+      da.connect("draw", (_w, cr) => { const sc = DB.picture(this.G); this.frames = (this.frames || 0) + 1; if (sc) DBDR.scene(cairoPen(cr), sc, da.get_allocated_width(), da.get_allocated_height(), this.S.contrast); cr.$dispose(); return false; });
       box.pack_start(da, false, false, 0); this.area = da;
     }
     const labels = [];
@@ -436,7 +447,7 @@ class Win {
         const row = new Gtk.Box({ orientation: Gtk.Orientation.VERTICAL, spacing: 4 }), e = new Gtk.Entry({ max_length: 30, visibility: !it.secret }), l = new Gtk.Label({ label: it.label, xalign: 0 });
         l.set_mnemonic_widget(e); this.name(e, it.label); if (it.secret) e.set_input_purpose(Gtk.InputPurpose.PIN);
         if (it.submit) e.connect("activate", () => this.act(it.submit));
-        this.entries[it.id] = e; row.pack_start(l, false, false, 0); row.pack_start(e, false, false, 0); node = row; target = e; if (!focus) focus = e;
+        this.entries[it.id] = e; row.pack_start(l, false, false, 0); row.pack_start(e, false, false, 0); node = row; target = e; if (!focus && !it.later) focus = e;
       }
       this.widgets[i] = target;
       if (node) holder.add(node);
@@ -452,6 +463,7 @@ class Win {
     this.quiet = true; focus.grab_focus(); this.quiet = false;
     // GTK selects all of a selectable label's text when it is shown; nobody asked for that.
     GLib.idle_add(GLib.PRIORITY_DEFAULT, () => { if (this.shownScroll === scroll) for (const l of labels) { try { l.select_region(0, 0); } catch (e) { /* gone */ } } return false; });
+    if (this.area && !v.live && v.scene.moves) this.wave();
     if (v.live && !this.timer) { this.last = GLib.get_monotonic_time(); this.timer = GLib.timeout_add(GLib.PRIORITY_DEFAULT, 15, () => this.tick()); }
   }
   tick() {
@@ -487,7 +499,7 @@ class Win {
     if (evs) { this.run(evs); return true; }
     return false;
   }
-  quit() { this.shownScroll = null; if (this.timer) GLib.source_remove(this.timer); this.timer = 0; this.booth.stop(); this.sounds.stopAll(); this.speaker.close(); this.persist(); this.win.destroy(); }
+  quit() { this.gone = true; this.shownScroll = null; if (this.waver) GLib.source_remove(this.waver); this.waver = 0; if (this.timer) GLib.source_remove(this.timer); this.timer = 0; this.booth.stop(); this.sounds.stopAll(); this.speaker.close(); this.persist(); this.win.destroy(); }
 }
 
 // A check for tests: sign up, get the uniform, a rehearsal, a class, a show and all the pages, through the window's own buttons and keys.
@@ -517,7 +529,7 @@ async function selfTest(w) {
     else if (id === "pack") { await shot("d6-pack"); for (let n = 0; n < w.view.items.length; n++) if (w.view.items[n].t === "check") w.widgets[n].set_active(true); press(/^G\. /); }
     else if (id === "dress") { await shot("d7-dress"); const b = w.view.items.findIndex(x => /^wear:/.test(x.act)); const n = G.page.on.length + G.page.bad; w.widgets[b + n % w.view.items.length].clicked(); if (n > 60) throw new Error("never dressed"); }
     else if (id.startsWith("food")) { await shot("e0-food"); if (G.P.food < 40) main(); else press(/^Back/); }
-    else if (id.startsWith("quiz")) { await shot("d9-quiz"); answer(); } else if (id === "pick") { await shot("e4-pick"); w.widgets[w.view.items.findIndex(x => x.act === "pick:0")].clicked(); }
+    else if (id.startsWith("quiz")) { await shot("d9-quiz"); answer(); } else if (id === "wx") { await shot("e5-wx"); w.act("wxdo:0"); } else if (id === "pick") { await shot("e4-pick"); w.widgets[w.view.items.findIndex(x => x.act === "pick:0")].clicked(); }
     else if (id === "meal" || id === "clean" || id === "bus" || id === "bustalk" || id === "walk" || id.startsWith("teach")) { await shot("e1-" + id); main(); }
     else throw new Error("lost in a rehearsal on " + w.view.id); await pause(5); } must(!G.P.run, "the rehearsal ends"); };
   await shot("d0-signin");
@@ -532,9 +544,12 @@ async function selfTest(w) {
     G.P.week = 4; w.act("home"); const e = DB.events(G.P)[n]; DB.events(G.P).slice(0, n).forEach(x => { G.P.done[x.id] = G.P.done[x.id] || { s: 1, how: "on" }; }); w.act("event:" + e.id); await slot(); await session(); must(G.P.done[e.id], e.title + " is done"); w.act("home"); }
   G.P.soil.march = { d: 70, s: ["grass", "mustard"] }; w.act("home"); w.act("locker"); await shot("e2-locker"); w.act("clean:march"); await shot("e2-clean"); for (let i = 0; i < 20 && G.P.clean; i++) { if (G.live) await play(); else if (w.view.items.some(x => x.act === "scrub")) press(/^N\. Brush/); else w.widgets[w.view.items.findIndex(x => x.act === "care:0")].clicked(); await pause(5); } must(G.P.cnt.wash === 1, "the uniform is clean"); w.act("home");
   const only = GLib.getenv("BP_SKILLS");   // tests: only these exercises, so that parts can run side by side
-  for (const a of only ? only.split(",") : ["skill:commands", "skill:drill", "skill:march", "skill:tune", "skill:breath", "skill:solo", "lag", "playsong:fight", "listen:blues"]) { w.act("practice"); w.act(a); await play(); if (a === "lag" && TEST_AUDIO) must(Math.abs(w.S.lag) < 0.08, "the timing check, " + w.S.lag); }
+  for (const a of only ? only.split(",") : ["skill:flags", "watchsong:lightning", "watchsong:cadence", "skill:commands", "skill:drill", "skill:march", "skill:tune", "skill:breath", "skill:solo", "lag", "playsong:fight", "listen:blues"]) { w.act("practice"); w.act(a); await play(); if (a === "lag" && TEST_AUDIO) must(Math.abs(w.S.lag) < 0.08, "the timing check, " + w.S.lag); }
   w.act("practice"); w.act("skill:drill"); await pause(60); key("escape"); must(!G.live && w.view.id === "practice", "Escape leaves an exercise");
-  for (const a of ["week", "goals", "practice", "song:fight", "courses", "school", "teach:math", "food", "meal", "locker", "book", "booth", "record", "badges", "sounds", "help", "settings", "home"]) { w.act(a); fast(); await shot("dc-" + a.replace(":", "-")); }
+  w.act("weather"); must(DB.picture(G).moves, "the flags wave"); { const f0 = w.frames; await pause(700); must(w.frames - f0 >= 4, "the picture moves, " + (w.frames - f0)); w.S.motion = false; w.act("home"); w.act("weather"); await pause(200); const f1 = w.frames; await pause(400); must(w.frames - f1 <= 2, "the picture stands still"); w.S.motion = true; }
+  for (const x of [["storm", 95, 70, 20], ["snow", 73, 25, 10], ["wind", 0, 60, 45]]) { DB.act(G, "wxmode", "real"); DB.act(G, "sky", { name: "Test Town", current: { temperature_2m: x[2], weather_code: x[1], wind_gusts_10m: x[3] } }); w.act("weather"); fast(); await shot("e6-" + x[0]); } w.act("home"); DB.act(G, "wxmode", "story");
+  if (GLib.getenv("BP_SKY")) { const r = await DB.SKY.ask(getJson, GLib.getenv("BP_SKY")); must(typeof r.current.temperature_2m === "number", "real weather"); print("SKY " + JSON.stringify(r)); }
+  for (const a of ["weather", "week", "goals", "practice", "song:fight", "courses", "school", "teach:math", "food", "meal", "locker", "book", "booth", "record", "badges", "sounds", "help", "settings", "home"]) { w.act(a); fast(); await shot("dc-" + a.replace(":", "-")); }
   w.away([{ at: Date.now() + 3600000, text: "test" }]); must(GLib.file_test(AWAY, GLib.FileTest.EXISTS), "the reminder list"); w.away(null); must(!GLib.file_test(AWAY, GLib.FileTest.EXISTS), "the reminder list is gone");
   press(/^V\. Save now/); must(GLib.file_test(SAVE, GLib.FileTest.EXISTS), "saved"); w.S.contrast = true; w.S.large = true; w.act("home"); await shot("dd-contrast"); w.S.contrast = false; w.S.large = false; must(!w.errors, "errors in the game's clock");
   print("SELFTEST OK " + DB.rank(G.P) + ", " + G.P.total + " points, " + Object.keys(played).map(k => k + " " + played[k]).join(", ") + ", " + w.booth.spoken + " lines spoken, longest wait for a tune " + Math.max(...slow) + " ms, best " + Object.values(G.P.best).map(x => Math.round(x * 100)).join(" "));
