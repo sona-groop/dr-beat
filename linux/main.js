@@ -510,6 +510,7 @@ async function selfTest(w) {
     must(G.live !== L, kind + " ends"); if (real) must(synced, kind + ": the tune was heard"); played[kind] = (played[kind] || 0) + 1; fast();
   };
   const answer = () => press(new RegExp("^" + (G.P.quiz.items[G.P.quiz.i].r + 1) + "\\. ")), main = () => { const i = w.view.items.findIndex(x => x.main); w.widgets[i].clicked(); };
+  const slot = async () => { fast(); must(w.view.id.startsWith("slot"), "the small clock, not " + w.view.id); await shot("e3-slot"); press(/^G\. /); };
   const session = async () => { for (let i = 0; i < 200 && G.P.run; i++) {
     const id = w.view.id.replace(/[\d.]+$/, ""); fast();
     if (G.live) await play(); else if (id === "session") { await shot("d4-session"); if (G.P.food < 20) press(/^E\. /); else if (G.P.water < 45 && G.P.jug >= 5) press(/^D\. /); else if (G.P.water < 45) press(/^F\. /); else press(/^N\. /); }
@@ -523,16 +524,16 @@ async function selfTest(w) {
   if (calls) for (let i = 0; i < 2400 && w.booth.spoken < calls && w.booth.busy(); i++) await pause(50); fast();
   press(/^N\. Next: get your uniform/); await shot("d3-fitting"); press(/^F\. /); await play(); must(G.P.jug > 80, "a full jug"); w.act("home");
   for (let n = 0; n < many; n++) {
-    press(/^N\. Next/); if (G.P.run) await session(); else { for (let i = 0; i < 60 && w.view.id !== "result"; i++) { fast(); if (w.view.id.startsWith("lesson")) { await shot("d8-lesson"); press(/^N\. /); } else { await shot("d9-quiz"); press(new RegExp("^" + (G.P.quiz.items[G.P.quiz.i].r + 1) + "\\. ")); } } must(Object.keys(G.P.unit).length, "a unit passed"); }
+    press(/^N\. Next/); await slot(); if (G.P.run) await session(); else { for (let i = 0; i < 60 && w.view.id !== "result"; i++) { fast(); if (w.view.id.startsWith("lesson")) { await shot("d8-lesson"); press(/^N\. /); } else { await shot("d9-quiz"); press(new RegExp("^" + (G.P.quiz.items[G.P.quiz.i].r + 1) + "\\. ")); } } must(Object.keys(G.P.unit).length, "a unit passed"); }
     must(w.view.id === "result", "a result, not " + w.view.id); await shot("da-result"); w.act("home"); must(Object.keys(G.P.done).length === n + 1, "event " + (n + 1) + " is done");
   }
   if (many >= 4 && !GLib.getenv("BP_SKILLS")) for (const n of [0, 2, 3]) {   // the tour: a school day, the bus, the walk
-    G.P.week = 4; w.act("home"); const e = DB.events(G.P)[n]; DB.events(G.P).slice(0, n).forEach(x => { G.P.done[x.id] = G.P.done[x.id] || { s: 1, how: "on" }; }); w.act("event:" + e.id); await session(); must(G.P.done[e.id], e.title + " is done"); w.act("home"); }
+    G.P.week = 4; w.act("home"); const e = DB.events(G.P)[n]; DB.events(G.P).slice(0, n).forEach(x => { G.P.done[x.id] = G.P.done[x.id] || { s: 1, how: "on" }; }); w.act("event:" + e.id); await slot(); await session(); must(G.P.done[e.id], e.title + " is done"); w.act("home"); }
   G.P.soil.march = { d: 70, s: ["grass", "mustard"] }; w.act("home"); w.act("locker"); await shot("e2-locker"); w.act("clean:march"); await shot("e2-clean"); for (let i = 0; i < 20 && G.P.clean; i++) { if (G.live) await play(); else if (w.view.items.some(x => x.act === "scrub")) press(/^N\. Brush/); else w.widgets[w.view.items.findIndex(x => x.act === "care:0")].clicked(); await pause(5); } must(G.P.cnt.wash === 1, "the uniform is clean"); w.act("home");
   const only = GLib.getenv("BP_SKILLS");   // tests: only these exercises, so that parts can run side by side
   for (const a of only ? only.split(",") : ["skill:commands", "skill:drill", "skill:march", "skill:tune", "skill:breath", "skill:solo", "lag", "playsong:fight", "listen:blues"]) { w.act("practice"); w.act(a); await play(); if (a === "lag" && TEST_AUDIO) must(Math.abs(w.S.lag) < 0.08, "the timing check, " + w.S.lag); }
   w.act("practice"); w.act("skill:drill"); await pause(60); key("escape"); must(!G.live && w.view.id === "practice", "Escape leaves an exercise");
-  for (const a of ["week", "goals", "practice", "song:fight", "courses", "school", "teach:math", "food", "meal", "locker", "booth", "record", "badges", "sounds", "help", "settings", "home"]) { w.act(a); fast(); await shot("dc-" + a.replace(":", "-")); }
+  for (const a of ["week", "goals", "practice", "song:fight", "courses", "school", "teach:math", "food", "meal", "locker", "book", "booth", "record", "badges", "sounds", "help", "settings", "home"]) { w.act(a); fast(); await shot("dc-" + a.replace(":", "-")); }
   w.away([{ at: Date.now() + 3600000, text: "test" }]); must(GLib.file_test(AWAY, GLib.FileTest.EXISTS), "the reminder list"); w.away(null); must(!GLib.file_test(AWAY, GLib.FileTest.EXISTS), "the reminder list is gone");
   press(/^V\. Save now/); must(GLib.file_test(SAVE, GLib.FileTest.EXISTS), "saved"); w.S.contrast = true; w.S.large = true; w.act("home"); await shot("dd-contrast"); w.S.contrast = false; w.S.large = false; must(!w.errors, "errors in the game's clock");
   print("SELFTEST OK " + DB.rank(G.P) + ", " + G.P.total + " points, " + Object.keys(played).map(k => k + " " + played[k]).join(", ") + ", " + w.booth.spoken + " lines spoken, longest wait for a tune " + Math.max(...slow) + " ms, best " + Object.values(G.P.best).map(x => Math.round(x * 100)).join(" "));

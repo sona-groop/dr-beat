@@ -11,14 +11,23 @@ The clock is real. Four years, with five weeks in each: band camp, the season, c
 finish, and the tour.
 
 - Marching rehearsal: Monday and Wednesday, 3:30 in the afternoon.
-- Jazz band: Tuesday and Thursday, 7 in the morning.
+- Jazz band: Tuesday and Thursday, 7 in the morning. Jazz concerts: on evenings and Sundays, in a cafe, in the
+  park, in the school auditorium, at a home for old people, at a swing dance, and at the festival.
 - Football games: Friday evening. Contests: Saturday.
 - School days: from 8 in the morning. Classes in music: in the evening, about an hour each.
 
-Everything opens an hour before it begins. If you are early, you get the most points. What you miss can be
+Check-in opens an hour before. If you are early, you get the most points. What you miss can be
 made up at any time. If you like it better, choose "my own pace": then the next thing always waits for you.
 A rehearsal is short, normal, or as long as in real life, up to two hours and more. The game can remind you
 before a rehearsal or a game, also when it is closed.
+
+## Be on time
+
+Dr. Beat keeps an attendance book. More than 5 minutes late is a mark and an extra job, and not coming is two
+marks, or three for a game or concert. With three marks you sit out a part of the next performance, with six the
+whole one: in uniform, on the side, watching. Come on time, or make up what you missed, and the marks go away. If
+you cannot come, say so before it begins; you have three excuses each year. At your own pace, a small clock runs
+before each event instead. All of this can be turned off in the settings.
 
 ## What you do
 
@@ -59,7 +68,7 @@ quiz. Every year ends with an exam.
 
 ## Goals
 
-Three new daily goals each day, ten missions for each year, and 48 achievements.
+Three new daily goals each day, eleven missions for each year, and 51 achievements.
 
 ## The keys
 
