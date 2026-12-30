@@ -33,6 +33,9 @@ before each event instead. All of this can be turned off in the settings.
 
 - Get dressed for the field or the stage, in the right order, and hang your uniform up again.
   The band wears green, gold, purple and silver.
+- Pick the right uniform. Homecoming, the finals, the parade, the swing dance: each has its own plume, gloves, vest
+  or tie. Jamie, your section leader, inspects every piece, remembers what you get wrong, and wrong pieces cost
+  points, marks, or a part of the show.
 - Clean your uniforms. Grass, mud, mustard, valve oil: find what helps against each stain, and brush in time.
 - Pack your things. Fill your water jug by ear: the sound climbs as it gets full.
 - Marching makes you thirsty and tired. Drink, rest in the shade, or the sergeant takes you off the field.
@@ -68,7 +71,7 @@ quiz. Every year ends with an exam.
 
 ## Goals
 
-Three new daily goals each day, eleven missions for each year, and 51 achievements.
+Three new daily goals each day, twelve missions for each year, and 53 achievements.
 
 ## The keys
 

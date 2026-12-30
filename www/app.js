@@ -257,6 +257,7 @@ window.appSelfTest = async () => {
     if (trip) act("event:" + trip.id); else click(/^N\. Next/); must(G.page.id === "slot", "the small clock"); await shot("wd-slot"); click(/^G\. /); for (let i = 0; i < 300 && G.page.id !== "result"; i++) {
       if (G.live) await exercise(); else if (G.page.id === "session") { await shot("w4-session"); click(G.P.food < 20 ? /^E\. / : G.P.water < 45 ? (G.P.jug >= 5 ? /^D\. / : /^F\. /) : /^N\. /); } else if (G.page.id === "pack") { document.querySelectorAll("main input[type=checkbox]").forEach(c => c.click()); await shot("w6-pack"); click(/^G\. /); }
       else if (G.page.id === "lesson") { await shot("w7-lesson"); click(/^N\. /); } else if (G.page.id === "quiz") { await shot("w8-quiz"); click(new RegExp("^" + (G.P.quiz.items[G.P.quiz.i].r + 1) + "\\. ")); } else if (G.page.id === "food") { if (G.P.food < 40) main(); else click(/^Back/); } else if (G.page.id === "dress") { const s = DBD.DRESS[G.page.set], on = G.page.on; act("wear:" + s.list.find(x => !on.includes(x[0]) && x[3].every(y => on.includes(y)))[0]); }
+      else if (G.page.id === "pick") { await shot("we-pick"); act("pick:0"); }
       else if (/^(meal|bus|walk|teach)$/.test(G.page.id)) { await shot("wb-" + G.page.id); main(); } else throw new Error("lost on " + G.page.id); await wait(1); }
     await shot("w9-result"); act("home"); must(trip ? G.P.done[trip.id] : Object.keys(G.P.done).length === n + 1, "event " + (n + 1) + " is done");
   }

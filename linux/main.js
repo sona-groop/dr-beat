@@ -517,7 +517,8 @@ async function selfTest(w) {
     else if (id === "pack") { await shot("d6-pack"); for (let n = 0; n < w.view.items.length; n++) if (w.view.items[n].t === "check") w.widgets[n].set_active(true); press(/^G\. /); }
     else if (id === "dress") { await shot("d7-dress"); const b = w.view.items.findIndex(x => /^wear:/.test(x.act)); const n = G.page.on.length + G.page.bad; w.widgets[b + n % w.view.items.length].clicked(); if (n > 60) throw new Error("never dressed"); }
     else if (id.startsWith("food")) { await shot("e0-food"); if (G.P.food < 40) main(); else press(/^Back/); }
-    else if (id.startsWith("quiz")) { await shot("d9-quiz"); answer(); } else if (id === "meal" || id === "clean" || id === "bus" || id === "bustalk" || id === "walk" || id.startsWith("teach")) { await shot("e1-" + id); main(); }
+    else if (id.startsWith("quiz")) { await shot("d9-quiz"); answer(); } else if (id === "pick") { await shot("e4-pick"); w.widgets[w.view.items.findIndex(x => x.act === "pick:0")].clicked(); }
+    else if (id === "meal" || id === "clean" || id === "bus" || id === "bustalk" || id === "walk" || id.startsWith("teach")) { await shot("e1-" + id); main(); }
     else throw new Error("lost in a rehearsal on " + w.view.id); await pause(5); } must(!G.P.run, "the rehearsal ends"); };
   await shot("d0-signin");
   press(/^N\. Sign up as a new band member/); w.entries.name.set_text("Test Player"); w.act("newclock", "pace"); await shot("d1-new"); press(/^Join the band/); must(G.P && G.P.name === "Test Player", "player made"); await shot("d2-home");
